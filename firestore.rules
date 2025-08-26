@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ユーザーコレクション
+    match /users/{userId} {
+      // 認証済みユーザーは自分のドキュメントの読み書き可能
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // 認証済みユーザーは他のユーザーの基本情報を読み取り可能
+      allow read: if request.auth != null;
+      // 認証済みユーザーはフォロー数・フォロワー数の更新可能
+      allow update: if request.auth != null && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followingCount', 'followersCount']);
+    }
+    
+    // 動画コレクション
+    match /videos/{videoId} {
+      // 認証済みユーザーは自分の動画の読み書き可能
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      // 認証済みユーザーは公開動画の読み取り可能
+      allow read: if request.auth != null && resource.data.isPublic == true;
+      // 認証済みユーザーは動画作成可能
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      // 視聴回数・いいね数の更新は認証済みユーザーなら可能
+      allow update: if request.auth != null && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount', 'likesCount']);
+    }
+    
+    // フォローコレクション
+    match /follows/{followId} {
+      // 認証済みユーザーは全てのフォロー関係の読み取り可能（クエリのため）
+      allow read: if request.auth != null;
+      
+      // 認証済みユーザーは自分がフォローする関係の作成可能
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.followerId;
+      
+      // 認証済みユーザーは自分のフォロー関係の削除可能
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.followerId;
+      
+      // 自分が関わるフォロー関係の更新可能（通常は使用しない）
+      allow update: if request.auth != null && 
+        (request.auth.uid == resource.data.followerId || request.auth.uid == resource.data.followingId);
+    }
+    
+    // コメントコレクション
+    match /comments/{commentId} {
+      // 認証済みユーザーは全てのコメントの読み取り可能
+      allow read: if request.auth != null;
+      // 認証済みユーザーはコメント作成可能
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      // コメントの投稿者または動画の所有者は削除可能
+      allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      // いいね数の更新は認証済みユーザーなら可能
+      allow update: if request.auth != null && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount']);
+    }
+
+    // コメントいいねコレクション
+    match /commentLikes/{likeId} {
+      // 認証済みユーザーは全てのいいねの読み取り可能
+      allow read: if request.auth != null;
+      // 認証済みユーザーは自分のいいね作成可能
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      // 自分のいいねのみ削除可能
+      allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+
+    // 動画いいねコレクション
+    match /videoLikes/{likeId} {
+      // 認証済みユーザーは全てのいいねの読み取り可能
+      allow read: if request.auth != null;
+      // 認証済みユーザーは自分のいいね作成可能
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      // 自分のいいねのみ削除可能
+      allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+  }
+}
