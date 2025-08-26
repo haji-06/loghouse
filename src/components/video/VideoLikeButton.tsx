@@ -95,20 +95,20 @@ export function VideoLikeButton({
     } catch (error) {
       console.error('いいね操作に失敗しました:', error);
       console.error('Error details:', {
-        code: error.code,
-        message: error.message,
+        code: (error as any)?.code,
+        message: (error as any)?.message,
         videoId,
         userId: session.user.id,
         details: error
       });
       
       // エラーをより分かりやすく表示
-      if (error.code === 'permission-denied') {
+      if ((error as any)?.code === 'permission-denied') {
         toast.error('いいね操作の権限がありません。Firestoreルールを確認してください。');
-      } else if (error.code === 'not-found') {
+      } else if ((error as any)?.code === 'not-found') {
         toast.error('動画が見つかりません');
       } else {
-        toast.error(`いいね操作に失敗しました: ${error.message || '不明なエラー'}`);
+        toast.error(`いいね操作に失敗しました: ${(error as any)?.message || '不明なエラー'}`);
       }
     } finally {
       setIsLoading(false);

@@ -32,13 +32,13 @@ function HomeContent() {
       } catch (error) {
         console.error('動画の取得に失敗しました:', error);
         console.error('Error details:', {
-          code: error.code,
-          message: error.message,
+          code: (error as any)?.code,
+          message: (error as any)?.message,
           details: error
         });
         
         // エラーをより分かりやすく表示
-        if (error.code === 'permission-denied') {
+        if ((error as any)?.code === 'permission-denied') {
           console.error('Firestore permission denied - check security rules and auth state');
         }
       } finally {
