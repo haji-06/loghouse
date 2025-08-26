@@ -40,3 +40,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .next
+loghouse-s-firebase-adminsdk-fbsvc-ba1fde1354.json
